@@ -1,0 +1,40 @@
+name: CI - App validation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "helm/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+
+jobs:
+  app-ci:
+    name: Validate app, Helm chart and Docker image
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Node.js app
+        working-directory: app
+        run: |
+          npm install
+          npm test
+
+      - name: Validate Helm chart
+        run: |
+          helm lint helm/devops-app
+          helm template devops-app helm/devops-app
+
+      - name: Build Docker image
+        working-directory: app
+        run: |
+          docker build -t devops-local-gitops-app:1.0.0 .
+
+      - name: Load Docker image into Kind
+        run: |
+          kind load docker-image devops-local-gitops-app:1.0.0 --name devops-lab

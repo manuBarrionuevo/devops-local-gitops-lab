@@ -1,0 +1,33 @@
+---
+- name: Prepare local DevOps workstation
+  hosts: localhost
+  become: true
+
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Install base packages
+      ansible.builtin.apt:
+        name:
+          - curl
+          - wget
+          - git
+          - unzip
+          - ca-certificates
+          - gnupg
+          - lsb-release
+          - software-properties-common
+          - apt-transport-https
+        state: present
+
+    - name: Show validation commands
+      ansible.builtin.debug:
+        msg:
+          - "docker version"
+          - "kubectl version --client"
+          - "terraform version"
+          - "helm version"
+          - "kind version"
+          - "node --version"
